@@ -1,0 +1,42 @@
+name: Ny DHL-bil
+description: Registrera en eller flera bilar med DHL-logga
+title: "Ny bil"
+body:
+  - type: textarea
+    id: regnr
+    attributes:
+      label: Registreringsnummer
+      description: Ett per rad om du har flera.
+    validations:
+      required: true
+  - type: input
+    id: ort
+    attributes:
+      label: Ort
+  - type: input
+    id: datum
+    attributes:
+      label: Datum
+      description: ÅÅÅÅ-MM-DD. Lämna tomt för idag.
+  - type: input
+    id: land
+    attributes:
+      label: Landskod
+      description: S, D, PL och så vidare. Tomt betyder S.
+  - type: dropdown
+    id: typ
+    attributes:
+      label: Fordonstyp
+      options: [okänd, skåpbil, lastbil, dragbil, släp, personbil, annat]
+      default: 0
+  - type: dropdown
+    id: agartyp
+    attributes:
+      label: Ägartyp
+      options: [okänd, DHL, underleverantör, leasingbolag]
+      default: 0
+  - type: input
+    id: agare
+    attributes:
+      label: Ägarföretag
+      description: Bara företag, inte privatpersoner.

@@ -1,0 +1,48 @@
+name: Uppdatera databasen
+on:
+  issues:
+    types: [opened, reopened]
+  push:
+    branches: [main]
+    paths: ["import/**", "**.py", ".github/workflows/databas.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: databas
+jobs:
+  uppdatera:
+    # Kör aldrig i ett offentligt repo: där skulle registreringsnumren synas för alla.
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: python3 -m unittest -v
+      - name: Läs in nya bilar
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null)' > "$RUNNER_TEMP/arenden.jsonl"
+          python3 auto.py "$RUNNER_TEMP/arenden.jsonl" "$RUNNER_TEMP/svar"
+      - name: Spara
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Uppdatera databasen"
+            git push origin HEAD:main
+          fi
+      - name: Svara och stäng ärenden
+        run: |
+          shopt -s nullglob
+          for f in "$RUNNER_TEMP"/svar/*.md; do
+            nr=$(basename "$f" .md)
+            gh issue comment "$nr" --body-file "$f"
+            gh issue close "$nr"
+          done
